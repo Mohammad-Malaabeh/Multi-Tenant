@@ -1,0 +1,12 @@
+Hello,
+
+A new comment has been posted on task "{{ task.title }}" in project "{{ project.name }}".
+
+Comment by: {{ comment.author.email }}
+Comment:
+"{{ comment.content|linebreaksbr }}"
+
+View the task: http://{{ domain }}/tasks/project/{{ project.pk }}/{{ task.pk }}/
+
+Best regards,
+The Project Hub Team

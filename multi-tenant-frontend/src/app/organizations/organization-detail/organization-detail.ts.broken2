@@ -1,0 +1,104 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { OrganizationService } from '../../services/organization';
+import { ProjectService, Project } from '../../services/project';
+import { TaskService, Task } from '../../services/task';
+
+@Component({
+    selector: 'app-organization-detail',
+    standalone: true,
+    imports: [CommonModule, RouterModule],
+    templateUrl: './organization-detail.html',
+    styleUrl: './organization-detail.scss'
+    ) { }
+
+ngOnInit() {
+    this.route.paramMap.subscribe(params => {
+        this.slug = params.get('slug');
+        if (this.slug) {
+            this.loadOrganization(this.slug);
+        }
+    });
+}
+
+loadOrganization(slug: string) {
+    this.isLoading = true;
+    this.organizationService.getOrganizations().subscribe(orgs => {
+        this.organization = orgs.find(o => o.slug === slug);
+        this.organizationService.setCurrentOrganization(this.organization || null);
+
+        if (this.organization) {
+            this.loadDashboardData();
+        } else {
+            this.isLoading = false;
+        }
+    });
+}
+
+loadDashboardData() {
+    // The interceptor will attach the X-Organization-Slug header automatically
+    // based on the current organization set in the service.
+    this.projectService.getProjects().subscribe(projects => {
+        this.projects = projects;
+    });
+
+    this.taskService.getTasks().subscribe(tasks => {
+        this.tasks = tasks;
+        this.isLoading = false;
+    });
+
+    // Load members
+    if (this.organization) {
+        this.loadMembers();
+    }
+}
+
+loadMembers() {
+    if (this.organization) {
+        this.organizationService.getMembers(this.organization.id).subscribe({
+            next: (members) => {
+                this.members = members;
+            },
+            error: (err) => {
+                console.error('Error loading members:', err);
+            }
+        });
+    }
+}
+
+addMember() {
+    this.addMemberError = '';
+    this.addMemberSuccess = '';
+
+    if (!this.newMemberEmail) {
+        this.addMemberError = 'Please enter an email address';
+        return;
+    }
+
+    if (this.organization) {
+        this.organizationService.addMember(
+            this.organization.id,
+            this.newMemberEmail,
+            this.newMemberRole
+        ).subscribe({
+            next: (response) => {
+                this.addMemberSuccess = response.detail || 'Member added successfully!';
+                this.newMemberEmail = '';
+                this.newMemberRole = 'MEMBER';
+                this.loadMembers(); // Reload members list
+            },
+            error: (err) => {
+                this.addMemberError = err.error?.detail || err.error?.email?.[0] || 'Failed to add member';
+            }
+        });
+    }
+}
+
+    get projectsWithTasks() {
+    return this.projects.map(project => ({
+        ...project,
+        tasks: this.tasks.filter(task => task.project === project.id)
+    }));
+}
+}

@@ -1,0 +1,194 @@
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from django.http import HttpResponse, Http404
+from django_filters.rest_framework import DjangoFilterBackend
+from projects.models import Project
+from tasks.models import Task
+from comments.models import Comment, Attachment
+from organizations.models import Organization, OrganizationMembership
+from .permissions import IsOrganizationMember, IsOwnerOrAdmin
+from .serializers import (
+    ProjectSerializer, TaskSerializer, CommentSerializer, AttachmentSerializer,
+    OrganizationSerializer, OrganizationCreateSerializer, JoinOrganizationSerializer
+)
+from .filters import ProjectFilter, TaskFilter, CommentFilter
+from rest_framework import serializers
+
+
+class OrganizationViewSet(viewsets.ModelViewSet):
+    """ViewSet for Organization CRUD operations."""
+    queryset = Organization.objects.all()
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return OrganizationCreateSerializer
+        return OrganizationSerializer
+
+    def get_queryset(self):
+                                                     
+        return Organization.objects.filter(
+            organizationmembership__user=self.request.user
+        ).distinct()
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+    def get_queryset(self):
+        if not getattr(self.request, 'organization', None):
+            return self.queryset.none()
+        return self.queryset.filter(organization=self.request.organization)
+
+    def perform_create(self, serializer):
+        if not getattr(self.request, 'organization', None):
+            raise serializers.ValidationError("No organization selected for object creation.")
+                                                                        
+        serializer.save()
+
+
+class ProjectViewSet(MultiTenantModelViewSet):
+    queryset = Project.objects.all()
+    serializer_class = ProjectSerializer
+    pagination_class = None
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ProjectFilter
+    permission_classes = [IsOrganizationMember, IsOwnerOrAdmin]
+
+    def perform_create(self, serializer):
+        serializer.save(
+            organization=self.request.organization,
+            created_by=self.request.user
+        )
+
+
+class TaskViewSet(MultiTenantModelViewSet):
+    queryset = Task.objects.all().select_related('project', 'assigned_to', 'created_by')
+    serializer_class = TaskSerializer
+    pagination_class = None
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = TaskFilter
+    permission_classes = [IsOrganizationMember]
+
+    def perform_create(self, serializer):
+        project_id = self.request.data.get('project')
+        if not project_id:
+            raise serializers.ValidationError({'project': 'Project ID is required.'})
+        project = get_object_or_404(Project, id=project_id, organization=self.request.organization)
+        assigned_to_id = self.request.data.get('assigned_to_id')
+        assigned_to_user = None
+        if assigned_to_id:
+            assigned_to_user = get_object_or_404(
+                OrganizationMembership.objects.filter(
+                    organization=self.request.organization,
+                    user__id=assigned_to_id
+                ).select_related('user'),
+                user__id=assigned_to_id
+            ).user
+        serializer.save(
+            project=project,
+            organization=self.request.organization,
+            created_by=self.request.user,
+            assigned_to=assigned_to_user
+        )
+
+    @action(detail=True, methods=['get', 'post'])
+    def comments(self, request, pk=None):
+        task = self.get_object()
+        if request.method == 'GET':
+            comments = task.comments.all().select_related('author')
+            serializer = CommentSerializer(comments, many=True)
+            return Response(serializer.data)
+        elif request.method == 'POST':
+            serializer = CommentSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(task=task, organization=self.request.organization, author=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class CommentViewSet(MultiTenantModelViewSet):
+    queryset = Comment.objects.all().select_related('task__project', 'author')
+    serializer_class = CommentSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = CommentFilter
+    permission_classes = [IsOrganizationMember]
+
+    def perform_create(self, serializer):
+        task_id = self.request.data.get('task')
+        if not task_id:
+            raise serializers.ValidationError({'task': 'Task ID is required.'})
+        task = get_object_or_404(Task, id=task_id, organization=self.request.organization)
+        serializer.save(
+            task=task,
+            organization=self.request.organization,
+            author=self.request.user
+        )
+
+
+class AttachmentViewSet(MultiTenantModelViewSet):
+    queryset = Attachment.objects.all().select_related('task__project', 'comment__task__project', 'uploaded_by')
+    serializer_class = AttachmentSerializer
+    permission_classes = [IsOrganizationMember]
+
+    def perform_create(self, serializer):
+        task_id = self.request.data.get('task')
+        comment_id = self.request.data.get('comment')
+        if not task_id and not comment_id:
+            raise serializers.ValidationError("Either 'task' or 'comment' must be provided.")
+        if task_id and comment_id:
+            raise serializers.ValidationError("Cannot associate an attachment with both a task and a comment.")
+        attachment_kwargs = {
+            'organization': self.request.organization,
+            'uploaded_by': self.request.user,
+        }
+        if task_id:
+            task = get_object_or_404(Task, id=task_id, organization=self.request.organization)
+            attachment_kwargs['task'] = task
+        elif comment_id:
+            comment = get_object_or_404(Comment, id=comment_id, organization=self.request.organization)
+            attachment_kwargs['comment'] = comment
+        organization = self.request.organization
+        try:
+            organization_billing = organization.billing
+        except Organization.billing.RelatedObjectDoesNotExist:
+                                                                        
+            from billing.models import OrganizationBilling, Plan
+            free_plan = Plan.objects.filter(is_default=True).first()
+            organization_billing = OrganizationBilling.objects.create(
+                organization=organization,
+                current_plan=free_plan,
+                current_storage_bytes=0
+            )
+        
+        file_obj = self.request.data.get('file')
+        if not file_obj:
+            raise serializers.ValidationError('No file provided.')
+        file_size = file_obj.size
+        if (organization_billing.current_storage_bytes + file_size) > organization_billing.get_max_storage_bytes:
+            raise serializers.ValidationError(
+                f"Storage quota exceeded. Your current plan allows {organization_billing.get_storage_gb} GB, "
+                f"but you have used {organization_billing.current_storage_bytes / (1024 ** 3):.2f} GB "
+                f"and this file is {file_size / (1024 ** 2):.2f} MB. Upgrade your plan."
+            )
+        serializer.save(**attachment_kwargs)
+
+    @action(detail=True, methods=['get'])
+    def download(self, request, pk=None):
+        """Download attachment file with proper headers."""
+        attachment = self.get_object()
+        
+        if not attachment.file:
+            raise Http404("File not found")
+        
+                                   
+        try:
+            file_handle = attachment.file.open('rb')
+            response = HttpResponse(file_handle, content_type='application/octet-stream')
+            response['Content-Disposition'] = f'attachment; filename="{attachment.file_name}"'
+            response['Content-Length'] = attachment.file_size or 0
+            return response
+        except Exception as e:
+            raise Http404(f"Error serving file: {str(e)}")

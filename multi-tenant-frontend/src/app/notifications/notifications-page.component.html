@@ -1,0 +1,80 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Notifications</h2>
+        @if (unreadCount > 0) {
+          <button class="btn btn-primary" (click)="markAllAsRead()">
+            Mark all as read ({{ unreadCount }})
+          </button>
+        }
+      </div>
+
+      @if (isLoading) {
+        <div class="text-center py-5">
+          <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+      } @else if (notifications.length === 0) {
+        <div class="text-center py-5">
+          <i class="bi bi-bell-slash display-1 text-muted d-block mb-3"></i>
+          <h4 class="text-muted">No notifications</h4>
+          <p class="text-muted">You're all caught up! No new notifications to show.</p>
+        </div>
+      } @else {
+        <div class="list-group">
+          @for (notification of notifications; track notification.id) {
+            <div 
+              class="list-group-item notification-item" 
+              [class.unread]="!notification.is_read"
+              (click)="onNotificationClick(notification)"
+            >
+              <div class="d-flex align-items-start">
+                <div class="notification-icon me-3">
+                  <i [class]="getNotificationIcon(notification.notification_type)"></i>
+                </div>
+                
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="mb-0" [class.font-weight-bold]="!notification.is_read">
+                      {{ notification.title }}
+                    </h6>
+                    <small class="text-muted">{{ formatRelativeTime(notification.created_at) }}</small>
+                  </div>
+                  
+                  <p class="mb-2">{{ notification.message }}</p>
+                  
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-secondary">{{ getNotificationTypeLabel(notification.notification_type) }}</span>
+                    
+                    <div class="d-flex gap-2">
+                      @if (!notification.is_read) {
+                        <button 
+                          class="btn btn-sm btn-outline-secondary"
+                          (click)="markAsRead(notification.id); $event.stopPropagation()"
+                        >
+                          Mark as read
+                        </button>
+                      }
+                      
+                      @if (getNotificationLink(notification)) {
+                        <a 
+                          class="btn btn-sm btn-primary"
+                          [routerLink]="getNotificationLink(notification)"
+                          (click)="$event.stopPropagation()"
+                        >
+                          View
+                        </a>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

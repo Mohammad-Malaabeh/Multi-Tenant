@@ -1,0 +1,25 @@
+<div class="comment-form card">
+    <div class="card-body">
+        <h5 class="card-title">Add a Comment</h5>
+
+        @if (error) {
+        <div class="alert alert-danger">{{ error }}</div>
+        }
+
+        <form (ngSubmit)="submitComment()">
+            <div class="mb-3">
+                <textarea class="form-control" rows="10" placeholder="Write your comment..." [(ngModel)]="content"
+                    name="content" [disabled]="submitting" required>
+                </textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting || !content.trim()">
+                @if (submitting) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+                Posting...
+                } @else {
+                Post Comment
+                }
+            </button>
+        </form>
+    </div>
+</div>

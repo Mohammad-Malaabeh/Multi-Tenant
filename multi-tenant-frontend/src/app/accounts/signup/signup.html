@@ -1,0 +1,66 @@
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Sign Up</h3>
+            </div>
+            <div class="card-body">
+                <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+                    @if (errorMessage) {
+                    <div class="alert alert-danger" role="alert">
+                        {{ errorMessage }}
+                    </div>
+                    }
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" formControlName="email"
+                            [class.is-invalid]="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+                        @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
+                        <div class="invalid-feedback">
+                            Please enter a valid email address.
+                        </div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="first_name" formControlName="first_name"
+                            [class.is-invalid]="signupForm.get('first_name')?.invalid && signupForm.get('first_name')?.touched">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="last_name" formControlName="last_name"
+                            [class.is-invalid]="signupForm.get('last_name')?.invalid && signupForm.get('last_name')?.touched">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password1" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password1" formControlName="password1"
+                            [class.is-invalid]="signupForm.get('password1')?.invalid && signupForm.get('password1')?.touched">
+                        @if (signupForm.get('password1')?.errors?.['minlength']) {
+                        <div class="invalid-feedback d-block">
+                            Password must be at least 8 characters.
+                        </div>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password2" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="password2" formControlName="password2"
+                            [class.is-invalid]="(signupForm.get('password2')?.invalid && signupForm.get('password2')?.touched) || signupForm.errors?.['mismatch']">
+                        @if (signupForm.errors?.['mismatch'] && signupForm.get('password2')?.touched) {
+                        <div class="invalid-feedback d-block">
+                            Passwords do not match.
+                        </div>
+                        }
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-3" [disabled]="signupForm.invalid">Sign Up</button>
+                </form>
+                <p class="mt-3">Already have an account? <a routerLink="/accounts/login">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>

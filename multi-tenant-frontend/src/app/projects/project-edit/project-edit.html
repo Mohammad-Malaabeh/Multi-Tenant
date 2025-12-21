@@ -1,0 +1,49 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>Edit Project</h2>
+
+            <div *ngIf="errorMessage" class="alert alert-danger">
+                {{ errorMessage }}
+            </div>
+
+            <div *ngIf="!isLoading && project">
+                <form [formGroup]="projectForm" (ngSubmit)="updateProject()">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Project Name *</label>
+                        <input type="text" class="form-control" id="name" formControlName="name"
+                            placeholder="Enter project name">
+                        <div *ngIf="projectForm.get('name')?.invalid && projectForm.get('name')?.touched"
+                            class="text-danger">
+                            Project name is required.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" formControlName="description" rows="10"
+                            placeholder="Enter project description" maxlength="1500"></textarea>
+                        <div class="form-text text-end">
+                            {{ projectForm.get('description')?.value?.length || 0 }} / 1500 characters
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary me-2"
+                            [disabled]="!projectForm.valid || isSubmitting">
+                            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                            Update Project
+                        </button>
+                        <a [routerLink]="['/projects', projectId]" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div *ngIf="isLoading" class="text-center">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

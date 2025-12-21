@@ -1,0 +1,53 @@
+<div class="notification-dropdown">
+    <button class="btn btn-primary position-relative" (click)="toggleDropdown()" 
+            [attr.aria-expanded]="showDropdown" aria-haspopup="true">
+        <img src="assets/icons/notification.png" alt="Notifications" width="20" height="20" />
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" 
+              *ngIf="unreadCount > 0">
+            {{ unreadCount }}
+        </span>
+    </button>
+
+    <div class="dropdown-menu dropdown-menu-end show" *ngIf="showDropdown" 
+         (click)="$event.stopPropagation()">
+        <div class="dropdown-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Notifications</h6>
+            <button class="btn btn-sm btn-outline-primary" (click)="markAllAsRead()" 
+                    *ngIf="unreadCount > 0">
+                Mark all read
+            </button>
+        </div>
+        
+        <div class="dropdown-divider"></div>
+        
+        <div class="notification-list">
+            <div *ngIf="notifications.length === 0" class="dropdown-item text-muted">
+                No notifications
+            </div>
+            
+            <div *ngFor="let notification of notifications" class="dropdown-item notification-item" 
+                 [class.unread]="!notification.is_read">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <p class="mb-1">{{ notification.message }}</p>
+                        <small class="text-muted">{{ notification.created_at | date:'short' }}</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary ms-2" 
+                            (click)="markAsRead(notification.id)" 
+                            *ngIf="!notification.is_read"
+                            title="Mark as read">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item text-center" routerLink="/notifications">View all notifications</a>
+    </div>
+</div>
+
+<!-- Backdrop for closing dropdown -->
+<div class="notification-backdrop" *ngIf="showDropdown" (click)="closeDropdown()"></div>

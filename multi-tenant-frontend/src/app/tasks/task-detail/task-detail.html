@@ -1,0 +1,57 @@
+<div class="container mt-4">
+    <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage && task">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">{{ task.title }}</h3>
+                <div>
+                    <a [routerLink]="['/tasks', task.id, 'edit']" class="btn btn-warning me-2">Edit</a>
+                    <button (click)="deleteTask()" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ task.description }}</p>
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> {{ task.status }}</p>
+                        <p><strong>Priority:</strong> {{ task.priority }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Assigned To:</strong> {{ task.assigned_to }}</p>
+                        <p><strong>Created At:</strong> {{ task.created_at | date:'medium' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a routerLink="/tasks" class="btn btn-secondary">Back to List</a>
+            </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <app-comment-form [taskId]="task.id" (commentCreated)="onCommentCreated()">
+                </app-comment-form>
+                <app-comment-list #commentList [taskId]="task.id">
+                </app-comment-list>
+            </div>
+        </div>
+
+        <!-- Attachments Section -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <app-attachment-upload [taskId]="task.id" (attachmentUploaded)="onAttachmentUploaded()">
+                </app-attachment-upload>
+            </div>
+        </div>
+    </div>
+</div>

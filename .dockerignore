@@ -1,0 +1,65 @@
+# ===================================
+# Git
+# ===================================
+.git
+.gitignore
+.github
+
+# ===================================
+# Environment & Config
+# ===================================
+.env
+.env.*
+!.env.example
+.venv
+venv/
+env/
+
+# ===================================
+# IDE & Editor
+# ===================================
+.idea
+.vscode
+*.swp
+*.swo
+
+# ===================================
+# Frontend Dependencies
+# ===================================
+node_modules
+multi-tenant-frontend/node_modules
+multi-tenant-frontend/dist
+
+# ===================================
+# Backend Data & Cache
+# ===================================
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+pip-log.txt
+pip-delete-this-directory.txt
+.tox
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache
+
+# ===================================
+# Local Media/Static
+# ===================================
+media/
+static/
+db.sqlite3
+
+# ===================================
+# Documentation
+# ===================================
+README.md
+docs/

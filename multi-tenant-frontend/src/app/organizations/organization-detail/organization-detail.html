@@ -1,0 +1,184 @@
+<div class="container mt-4" *ngIf="organization; else loading">
+    <h1>{{ organization.name }}</h1>
+    <p class="text-muted">Slug: {{ organization.slug }}</p>
+
+    <div class="mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Projects & Tasks</h3>
+            <div>
+                <a routerLink="/projects" class="btn btn-sm btn-outline-primary me-2">All Projects</a>
+                <a routerLink="/tasks" class="btn btn-sm btn-outline-secondary">All Tasks</a>
+            </div>
+        </div>
+
+        <div *ngIf="projectsWithTasks.length > 0">
+            <div *ngFor="let project of projectsWithTasks" class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <a [routerLink]="['/projects', project.id]" class="text-decoration-none"
+                                style="color: #fef3c7; font-weight: 700;">
+                                {{ project.name }}
+                            </a>
+                        </h5>
+                        <small>{{ project.created_at | date }}</small>
+                    </div>
+                    <p class="mb-0 mt-1 small text-white-50" *ngIf="project.description">
+                        {{ project.description.length > 255 ? (project.description | slice:0:255) + '...' :
+                        project.description }}
+                    </p>
+                </div>
+                <div class="card-body p-0">
+                    <div *ngIf="project.tasks.length > 0" class="list-group list-group-flush">
+                        <div *ngFor="let task of project.tasks" class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        <a [routerLink]="['/tasks', task.id]" class="text-decoration-none">
+                                            {{ task.title }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted" *ngIf="task.description">
+                                        {{ task.description.length > 255 ? (task.description | slice:0:255) + '...' :
+                                        task.description }}
+                                    </small>
+                                </div>
+                                <div class="ms-3 text-end">
+                                    <span class="badge bg-secondary">{{ task.status }}</span>
+                                    <div class="text-muted small mt-1" *ngIf="task.assigned_to">
+                                        {{ task.assigned_to }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="project.tasks.length === 0" class="p-3 text-muted text-center">
+                        No tasks in this project yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="projectsWithTasks.length === 0" class="alert alert-info">
+            No projects found. <a routerLink="/projects/create" class="alert-link">Create your first project</a>
+        </div>
+
+        <!-- Members Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Organization Members</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Add Member Form -->
+                        <div class="mb-4" *ngIf="canManageMembers()">
+                            <h6>Add New Member</h6>
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <input type="email" class="form-control" [(ngModel)]="newMemberEmail"
+                                        placeholder="Enter member email" />
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" [(ngModel)]="newMemberRole">
+                                        <option value="MEMBER">Member</option>
+                                        <option value="ADMIN">Admin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-primary" (click)="addMember()">
+                                        Add Member
+                                    </button>
+                                </div>
+                            </div>
+                            <div *ngIf="addMemberError" class="alert alert-danger mt-2 mb-0">{{ addMemberError }}</div>
+                            <div *ngIf="addMemberSuccess" class="alert alert-success mt-2 mb-0">{{ addMemberSuccess }}
+                            </div>
+                        </div>
+
+                        <!-- Members List -->
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6>Current Members</h6>
+                                <div *ngIf="memberActionError" class="alert alert-danger py-2 px-3 mb-0 me-2">{{ memberActionError }}</div>
+                                <div *ngIf="memberActionSuccess" class="alert alert-success py-2 px-3 mb-0 me-2">{{ memberActionSuccess }}</div>
+                            </div>
+                            <div class="list-group">
+                                <div *ngFor="let membership of members" class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ membership.user?.first_name }} {{ membership.user?.last_name }}</strong>
+                                            <span class="text-muted ms-2">{{ membership.user?.email }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-secondary me-2">{{ membership.role }}</span>
+                                            <div class="btn-group" *ngIf="canManageMembers()">
+                                                <!-- Edit Role Dropdown (Owners only) -->
+                                                <div class="dropdown me-1" *ngIf="canEditRoles() && membership.role !== 'OWNER'">
+                                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                        Edit Role
+                                                    </button>
+                                                    <ul class="dropdown-menu">
+                                                        <li *ngFor="let role of availableRoles">
+                                                            <a class="dropdown-item" href="#" 
+                                                                (click)="editMemberRole(membership, role)"
+                                                                [class.active]="membership.role === role">
+                                                                {{ role }}
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <!-- Remove Member Button (Admins and Owners, but not for owners) -->
+                                                <button class="btn btn-sm btn-outline-danger" 
+                                                    (click)="removeMember(membership)"
+                                                    *ngIf="membership.role !== 'OWNER'"
+                                                    title="Remove member">
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="members.length === 0" class="list-group-item text-muted">
+                                    No members yet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" 
+     [class.in]="showDeleteModal" tabindex="-1" role="dialog" *ngIf="showDeleteModal">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Remove Member</h5>
+                <button type="button" class="btn-close" (click)="cancelRemoveMember()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to remove <strong>{{ memberToDelete?.user?.email }}</strong> from the organization?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="cancelRemoveMember()">Cancel</button>
+                <button type="button" class="btn btn-danger" (click)="confirmRemoveMember()">Remove Member</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade" [class.show]="showDeleteModal" 
+     [style.display]="showDeleteModal ? 'block' : 'none'" *ngIf="showDeleteModal"></div>
+
+<ng-template #loading>
+    <div class="container mt-4">
+        <p>Loading organization...</p>
+    </div>
+</ng-template>

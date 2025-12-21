@@ -1,0 +1,33 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Tasks</h2>
+        <a routerLink="/tasks/create" class="btn btn-primary">New Task</a>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage">
+        <div class="list-group">
+            <a *ngFor="let task of tasks" [routerLink]="['/tasks', task.id]"
+                class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ task.title }}</h5>
+                    <small>{{ task.created_at | date }}</small>
+                </div>
+                <p class="mb-1">{{ task.description }}</p>
+                <small>Status: {{ task.status }} | Priority: {{ task.priority }}</small>
+            </a>
+        </div>
+        <div *ngIf="tasks.length === 0" class="text-center mt-4">
+            <p>No tasks found.</p>
+        </div>
+    </div>
+</div>

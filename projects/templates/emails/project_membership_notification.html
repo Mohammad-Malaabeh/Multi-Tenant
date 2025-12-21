@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Membership Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #17a2b8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
+        .project-info {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .button {
+            display: inline-block;
+            background: #17a2b8;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #f1f1f1;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Project Access Granted</h1>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.first_name|default:user.email }},</p>
+        
+        <p>You have been added to the <strong>{{ project.name }}</strong> project in {{ project.organization.name }} organization.</p>
+        
+        <div class="project-info">
+            <h3>{{ project.name }}</h3>
+            <p><strong>Role:</strong> {{ membership.get_role_display|default:"Member" }}</p>
+            <p><strong>Description:</strong> {{ project.description|default:"No description available" }}</p>
+            <p><strong>Organization:</strong> {{ project.organization.name }}</p>
+            {% if added_by %}
+            <p><strong>Added by:</strong> {{ added_by.first_name|default:added_by.email }}</p>
+            {% endif %}
+        </div>
+        
+        <p>You can now access and contribute to this project, including creating and managing tasks.</p>
+        
+        <a href="{{ site_url }}/projects/{{ project.id }}/" class="button">
+            View Project
+        </a>
+        
+        <p>If you have any questions about this project or your role, please contact the project manager.</p>
+        
+        <p>Best regards,<br>
+        The {{ project.organization.name }} Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>This email was sent because you were added to the {{ project.name }} project. 
+        If you believe this was sent in error, please contact your administrator.</p>
+        <p>&copy; 2024 {{ project.organization.name }}. All rights reserved.</p>
+    </div>
+</body>
+</html>

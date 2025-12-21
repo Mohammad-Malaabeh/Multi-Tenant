@@ -1,0 +1,40 @@
+Hello {{ user.first_name }},
+
+Here's your daily project digest for {{ project.name }}:
+
+---
+
+{% if tasks_today %}
+Tasks Due Today ({{ tasks_today|length }}):
+{% for task in tasks_today %}
+- {{ task.title }} (Status: {{ task.get_status_display }}, Priority: {{ task.get_priority_display }})
+  Assigned to: {{ task.assigned_to.get_full_name|default:"Unassigned" }}
+  Link: http://{{ domain }}/tasks/project/{{ project.pk }}/{{ task.pk }}/
+{% endfor %}
+{% endif %}
+
+{% if tasks_tomorrow %}
+Tasks Due Tomorrow ({{ tasks_tomorrow|length }}):
+{% for task in tasks_tomorrow %}
+- {{ task.title }} (Status: {{ task.get_status_display }}, Priority: {{ task.get_priority_display }})
+  Assigned to: {{ task.assigned_to.get_full_name|default:"Unassigned" }}
+  Link: http://{{ domain }}/tasks/project/{{ project.pk }}/{{ task.pk }}/
+{% endfor %}
+{% endif %}
+
+{% if open_tasks %}
+Other Open Tasks ({{ open_tasks|length }}):
+{% for task in open_tasks %}
+- {{ task.title }} (Status: {{ task.get_status_display }}, Priority: {{ task.get_priority_display }})
+  Assigned to: {{ task.assigned_to.get_full_name|default:"Unassigned" }}
+  Due Date: {{ task.due_date|default:"N/A" }}
+  Link: http://{{ domain }}/tasks/project/{{ project.pk }}/{{ task.pk }}/
+{% endfor %}
+{% endif %}
+
+---
+
+View all projects: http://{{ domain }}/projects/
+
+Best regards,
+The Project Hub Team

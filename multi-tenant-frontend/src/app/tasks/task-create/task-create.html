@@ -1,0 +1,79 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>Create New Task</h2>
+
+            <div *ngIf="errorMessage" class="alert alert-danger">
+                {{ errorMessage }}
+            </div>
+
+            <form [formGroup]="taskForm" (ngSubmit)="createTask()">
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title *</label>
+                    <input type="text" class="form-control" id="title" formControlName="title"
+                        placeholder="Enter task title">
+                    <div *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched" class="text-danger">
+                        Title is required.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" formControlName="description" rows="4"
+                        placeholder="Enter task description"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="project" class="form-label">Project *</label>
+                    <select class="form-select" id="project" formControlName="project">
+                        <option value="">Select a project</option>
+                        <option *ngFor="let project of projects" [value]="project.id">{{ project.name }}</option>
+                    </select>
+                    <div *ngIf="taskForm.get('project')?.invalid && taskForm.get('project')?.touched"
+                        class="text-danger">
+                        Please select a project.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="assigned_to" class="form-label">Assigned To</label>
+                    <select class="form-select" id="assigned_to" formControlName="assigned_to_id">
+                        <option value="">Unassigned</option>
+                        <option *ngFor="let member of organizationMembers" [value]="member.id">
+                            {{ member.full_name }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" formControlName="status">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Review">Review</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select class="form-select" id="priority" formControlName="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary me-2" [disabled]="!taskForm.valid || isSubmitting">
+                        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                        Create Task
+                    </button>
+                    <a routerLink="/tasks" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

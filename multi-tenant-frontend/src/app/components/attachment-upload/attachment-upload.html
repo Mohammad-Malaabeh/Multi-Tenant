@@ -1,0 +1,55 @@
+<div class="attachment-upload">
+    <h4>Attachments ({{ attachments.length }})</h4>
+
+    @if (error) {
+    <div class="alert alert-danger">{{ error }}</div>
+    }
+
+    <div class="mb-3">
+        <input type="file" class="form-control" (change)="onFileSelected($event)" [disabled]="uploading">
+        @if (uploading) {
+        <div class="mt-2">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Uploading...
+        </div>
+        }
+    </div>
+
+    @if (attachments.length > 0) {
+    <div class="attachment-list">
+        @for (attachment of attachments; track attachment.id) {
+        <div class="attachment-item card mb-2">
+            <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    @if (attachmentService.isImage(attachment)) {
+                    <i class="bi bi-file-image me-2"></i>
+                    } @else {
+                    <i class="bi bi-file-earmark me-2"></i>
+                    }
+                    <div>
+                        <a href="#" (click)="downloadAttachment(attachment); $event.preventDefault()" 
+                           class="attachment-name" 
+                           [class.text-success]="isDownloading(attachment.id)">
+                            <i class="bi bi-download me-1" *ngIf="!isDownloading(attachment.id)"></i>
+                            <i class="bi bi-check-circle me-1" *ngIf="isDownloading(attachment.id)"></i>
+                            {{ attachment.file_name }}
+                        </a>
+                        <br>
+                        <small class="text-muted">
+                            {{ attachmentService.formatFileSize(attachment.file_size) }}
+                            · {{ attachment.uploaded_at | date:'short' }}
+                        </small>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-danger" (click)="deleteAttachment(attachment.id)"
+                    title="Delete attachment">Delete
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    } @else {
+    <p class="text-muted">No attachments yet.</p>
+    }
+</div>

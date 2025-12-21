@@ -1,0 +1,120 @@
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">Profile</h2>
+
+            <div *ngIf="isLoading" class="text-center">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
+            <div *ngIf="!isLoading && user" class="row">
+                <!-- Update Name and Email Form (Left) -->
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Personal Information</h5>
+                            <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+                                <div class="mb-3">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="firstName" formControlName="first_name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="lastName" formControlName="last_name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" formControlName="email">
+                                    <div *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched" class="text-danger">
+                                        Please enter a valid email address.
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary me-2"
+                                    [disabled]="!profileForm.valid || profileForm.pristine">
+                                    Update Information
+                                </button>
+                                <button type="button" class="btn btn-secondary me-2" (click)="loadUserProfile()">
+                                    Refresh Data
+                                </button>
+                                <div *ngIf="profileSuccess" class="alert alert-success mt-2">Profile updated
+                                    successfully!</div>
+                                <div *ngIf="profileError" class="alert alert-danger mt-2">{{ profileError }}</div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Change Password Form (Right) -->
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Change Password</h5>
+                            <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="currentPassword"
+                                        formControlName="current_password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="newPassword"
+                                        formControlName="new_password">
+                                    <div *ngIf="passwordForm.get('new_password')?.invalid && passwordForm.get('new_password')?.touched"
+                                        class="text-danger">
+                                        Password must be at least 8 characters.
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword"
+                                        formControlName="confirm_password">
+                                    <div *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirm_password')?.touched"
+                                        class="text-danger">
+                                        Passwords do not match.
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary"
+                                    [disabled]="!passwordForm.valid || passwordForm.pristine">
+                                    Change Password
+                                </button>
+                                <div *ngIf="passwordSuccess" class="alert alert-success mt-2">Password changed
+                                    successfully!</div>
+                                <div *ngIf="passwordError" class="alert alert-danger mt-2">{{ passwordError }}</div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Account Form (Full Width Below) -->
+            <div *ngIf="!isLoading && user" class="row mt-3">
+                <div class="col-12">
+                    <div class="card border-danger">
+                        <div class="card-body">
+                            <h5 class="card-title text-danger">Delete Account</h5>
+                            <p class="text-muted">Once you delete your account, there is no going back. Please be
+                                certain.</p>
+                            <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()">
+                                <div class="mb-3">
+                                    <label for="deletePassword" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="deletePassword"
+                                        formControlName="password" placeholder="Enter your password to confirm">
+                                </div>
+                                <button type="submit" class="btn btn-danger" [disabled]="!deleteForm.valid">
+                                    Delete My Account
+                                </button>
+                                <div *ngIf="deleteError" class="alert alert-danger mt-2">{{ deleteError }}</div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger mt-3">
+                {{ errorMessage }}
+            </div>
+        </div>
+    </div>
+</div>

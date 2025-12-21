@@ -1,0 +1,38 @@
+[
+    {
+        "model": "organizations.organization",
+        "pk": "11111111-1111-1111-1111-111111111111",
+        "fields": {
+            "name": "Demo Organization",
+            "slug": "demo-org",
+            "owner": 1,
+            "created_at": "2025-01-01T00:00:00Z",
+            "updated_at": "2025-01-01T00:00:00Z"
+        }
+    },
+    {
+        "model": "billing.plan",
+        "pk": "22222222-2222-2222-2222-222222222222",
+        "fields": {
+            "name": "Free Plan",
+            "slug": "free",
+            "description": "Perfect for getting started",
+            "max_projects": 5,
+            "max_members": 5,
+            "storage_gb": 1,
+            "is_default": true
+        }
+    },
+    {
+        "model": "projects.project",
+        "pk": "33333333-3333-3333-3333-333333333333",
+        "fields": {
+            "name": "Sample Project",
+            "description": "This is a demo project to get you started",
+            "organization": "11111111-1111-1111-1111-111111111111",
+            "status": "active",
+            "created_at": "2025-01-01T00:00:00Z",
+            "updated_at": "2025-01-01T00:00:00Z"
+        }
+    }
+]

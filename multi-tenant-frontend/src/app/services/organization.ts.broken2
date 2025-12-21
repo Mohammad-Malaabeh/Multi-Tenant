@@ -1,0 +1,63 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+export interface Organization {
+    id: string;
+    name: string;
+    slug: string;
+    owner: string;
+    owner_email: string;
+    member_count: number;
+    created_at: string;
+    updated_at: string;
+}
+
+interface CreateOrganizationData {
+    name: string;
+    slug: string;
+}
+
+interface JoinOrganizationData {
+    slug: string;
+}
+
+import { environment } from '../../environments/environment';
+
+@Injectable({
+    providedIn: 'root',
+})
+export class OrganizationService {
+    private apiUrl = `${environment.apiUrl}/organizations`;
+    private currentOrganizationSubject = new BehaviorSubject<Organization | null>(null);
+    public currentOrganization$ = this.currentOrganizationSubject.asObservable();
+
+    constructor(private http: HttpClient) {
+        // Load current organization from localStorage if exists
+        const savedOrg = localStorage.getItem('current_organization');
+        if (savedOrg) {
+            this.currentOrganizationSubject.next(JSON.parse(savedOrg));
+        }
+    }
+
+    getOrganizations(): Observable<Organization[]> {
+        return this.http.get<Organization[]>(this.apiUrl + '/');
+    }
+
+    createOrganization(data: CreateOrganizationData): Observable<Organization> {
+        return this.http.post<Organization>(this.apiUrl + '/', data).pipe(
+            tap(org => {
+                // Automatically set as current organization after creation
+                this.currentOrganizationSubject.next(org);
+                if (org) {
+                    localStorage.setItem('current_organization', JSON.stringify(org));
+                } else {
+                    localStorage.removeItem('current_organization');
+                }
+            }
+
+    getCurrentOrganizationValue(): Organization | null {
+                return this.currentOrganizationSubject.value;
+            }
+}

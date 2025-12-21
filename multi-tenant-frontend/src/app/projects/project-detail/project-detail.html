@@ -1,0 +1,93 @@
+<div class="container mt-4">
+    <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && project">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>{{ project.name }}</h2>
+            <div class="btn-group">
+                <a [routerLink]="['/projects', project.id, 'edit']" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <button (click)="deleteProject()" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+                <a routerLink="/projects" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Projects
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Description</h5>
+                <p class="card-text" *ngIf="project.description">{{ project.description }}</p>
+                <p class="card-text text-muted" *ngIf="!project.description">No description provided.</p>
+
+                <div class="mt-3">
+                    <small class="text-muted">
+                        Created: {{ project.created_at | date:'medium' }}<br>
+                        Last Updated: {{ project.updated_at | date:'medium' }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks for this project -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Tasks</h5>
+                <a [routerLink]="['/tasks/create']" [queryParams]="{project: project.id}"
+                    class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle"></i> New Task
+                </a>
+            </div>
+            <div class="card-body">
+                <div *ngIf="tasksLoading" class="text-center">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                        <span class="visually-hidden">Loading tasks...</span>
+                    </div>
+                </div>
+
+                <div *ngIf="!tasksLoading && tasks.length === 0" class="text-muted text-center py-3">
+                    No tasks yet. Create the first task for this project!
+                </div>
+
+                <div *ngIf="!tasksLoading && tasks.length > 0" class="list-group list-group-flush">
+                    <div *ngFor="let task of tasks" class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ task.title }}</h6>
+                                <p class="mb-1 small text-muted" *ngIf="task.description">
+                                    {{ task.description.length > 100 ? (task.description | slice:0:100) + '...' :
+                                    task.description }}
+                                </p>
+                                <div class="d-flex gap-2">
+                                    <span class="badge" [ngClass]="{
+                                        'bg-secondary': task.status === 'Open',
+                                        'bg-primary': task.status === 'In Progress',
+                                        'bg-info': task.status === 'Review',
+                                        'bg-success': task.status === 'Closed'
+                                    }">{{ task.status }}</span>
+                                    <span class="badge" [ngClass]="{
+                                        'bg-success': task.priority === 'Low',
+                                        'bg-warning': task.priority === 'Medium',
+                                        'bg-danger': task.priority === 'High'
+                                    }">{{ task.priority }}</span>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ task.created_at | date:'short' }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

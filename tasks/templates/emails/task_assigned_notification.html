@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Assignment Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f9f9f9;
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
+        .task-info {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #f1f1f1;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>New Task Assignment</h1>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.first_name|default:user.email }},</p>
+        
+        <p>You have been assigned a new task in the <strong>{{ task.project.name }}</strong> project.</p>
+        
+        <div class="task-info">
+            <h3>{{ task.title }}</h3>
+            <p><strong>Description:</strong> {{ task.description|default:"No description provided" }}</p>
+            <p><strong>Priority:</strong> {{ task.get_priority_display|default:"Medium" }}</p>
+            <p><strong>Due Date:</strong> {{ task.due_date|default:"Not set" }}</p>
+            <p><strong>Organization:</strong> {{ task.organization.name }}</p>
+        </div>
+        
+        <p>You can view and manage this task by clicking the button below:</p>
+        
+        <a href="{{ site_url }}/projects/{{ task.project.id }}/tasks/{{ task.id }}/" class="button">
+            View Task
+        </a>
+        
+        <p>If you have any questions about this task, please contact your project manager.</p>
+        
+        <p>Best regards,<br>
+        The {{ task.organization.name }} Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>This email was sent because you are a member of {{ task.organization.name }}. 
+        If you believe this was sent in error, please contact your administrator.</p>
+        <p>&copy; 2024 {{ task.organization.name }}. All rights reserved.</p>
+    </div>
+</body>
+</html>

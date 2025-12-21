@@ -1,0 +1,44 @@
+.notification-item {
+  border-left: 4px solid transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f8f9fa;
+  }
+
+  &.unread {
+    background-color: #f0f7ff;
+    border-left-color: #007bff;
+    
+    h6 {
+      font-weight: 600;
+      color: #0056b3;
+    }
+  }
+}
+
+.notification-icon {
+  i {
+    font-size: 1.5rem;
+    color: #6c757d;
+    width: 32px;
+    text-align: center;
+  }
+}
+
+.unread .notification-icon i {
+  color: #007bff;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .d-flex.justify-content-between {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  
+  .d-flex.gap-2 {
+    margin-top: 8px;
+  }
+}

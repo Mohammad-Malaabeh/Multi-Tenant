@@ -1,0 +1,88 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+        <a class="navbar-brand" routerLink="/">Project Hub</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                @if (isAuthenticated) {
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarOrgDropdown" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        Current Org: {{ currentOrganization?.name || 'Select One' }}
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarOrgDropdown">
+                        @for (org of organizations; track org.id) {
+                        <li><a class="dropdown-item" [class.active]="currentOrganization?.id === org.id"
+                                [routerLink]="['/organizations', org.slug]">{{ org.name }}</a></li>
+                        } @empty {
+                        <li><a class="dropdown-item" routerLink="/organizations">No Organizations</a></li>
+                        }
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" routerLink="/organizations/create">Create New Organization</a></li>
+                    </ul>
+                </li>
+                @if (currentOrganization) {
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarProjectDropdown" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        Projects
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarProjectDropdown">
+                        <li><a class="dropdown-item" routerLink="/projects">All Projects in {{ currentOrganization.name
+                                }}</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        @for (project of projects; track project.id) {
+                        <li><a class="dropdown-item" [routerLink]="['/projects', project.id]">{{ project.name }}</a>
+                        </li>
+                        } @empty {
+                        <li><a class="dropdown-item" href="#">No Projects</a></li>
+                        }
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" routerLink="/projects/create">Create New Project</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/tasks">All Tasks</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/billing">Billing</a>
+                </li>
+                }
+                }
+            </ul>
+            <ul class="navbar-nav">
+                @if (isAuthenticated) {
+                <li class="nav-item">
+                    <app-notification-icon></app-notification-icon>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        {{ currentUser.email }}
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                        <li><a class="dropdown-item" routerLink="/accounts/profile">Profile</a></li>
+                        <li><a class="dropdown-item" (click)="logout()">Logout</a></li>
+                    </ul>
+                </li>
+                } @else {
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/accounts/login">Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" routerLink="/accounts/signup">Sign Up</a>
+                </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>

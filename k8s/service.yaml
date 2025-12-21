@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: django-service
+  namespace: multitenant-saas
+  labels:
+    app: django
+spec:
+  type: ClusterIP
+  selector:
+    app: django
+    tier: backend
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: multitenant-saas
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+    tier: database
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: multitenant-saas
+  labels:
+    app: redis
+spec:
+  type: ClusterIP
+  selector:
+    app: redis
+    tier: cache
+  ports:
+  - port: 6379
+    targetPort: 6379
+    protocol: TCP
+    name: redis

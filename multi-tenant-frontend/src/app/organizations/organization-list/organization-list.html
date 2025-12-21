@@ -1,0 +1,134 @@
+<div class="row">
+    <div class="col-md-8">
+        <h1>My Organizations</h1>
+
+        @if (errorMessage) {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+        </div>
+        }
+
+        @if (successMessage) {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+        </div>
+        }
+
+        @if (organizations.length > 0) {
+        <div class="list-group">
+            @for (org of organizations; track org.id) {
+            <a [routerLink]="['/organizations', org.slug]"
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                {{ org.name }}
+                <span class="badge bg-primary rounded-pill">Members: {{ org.member_count }}</span>
+            </a>
+            }
+        </div>
+        } @else {
+        <p>You are not a member of any organizations yet. Create one or send a join request!</p>
+        }
+
+        @if (joinRequests.length > 0) {
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4>Pending Join Requests</h4>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    @for (request of joinRequests; track request.id) {
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Request to join {{ request.organization.name }}</h6>
+                            <small>{{ request.requested_at | date:'short' }}</small>
+                        </div>
+                        <p class="mb-1">From: {{ request.user.email }}</p>
+                        @if (request.message) {
+                        <p class="mb-2">{{ request.message }}</p>
+                        }
+                        <div class="btn-group" role="group" *ngIf="request.status === 'PENDING'">
+                            <button type="button" class="btn btn-success btn-sm" 
+                                (click)="reviewJoinRequest(request.id, 'APPROVED')"
+                                [disabled]="isLoading">
+                                Approve
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm" 
+                                (click)="reviewJoinRequest(request.id, 'REJECTED')"
+                                [disabled]="isLoading">
+                                Reject
+                            </button>
+                        </div>
+                        <div *ngIf="request.status !== 'PENDING'">
+                            <span class="badge" 
+                                [class.bg-success]="request.status === 'APPROVED'"
+                                [class.bg-danger]="request.status === 'REJECTED'">
+                                {{ request.status }}
+                            </span>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    <div class="col-md-4">
+        <div class="card mt-4 mt-md-0">
+            <div class="card-header">
+                <h4>Create New Organization</h4>
+            </div>
+            <div class="card-body">
+                <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+                    <div class="mb-3">
+                        <label for="org-name" class="form-label">Organization Name</label>
+                        <input type="text" class="form-control" id="org-name" formControlName="name"
+                            [class.is-invalid]="createForm.get('name')?.invalid && createForm.get('name')?.touched">
+                    </div>
+                    <div class="mb-3">
+                        <label for="org-slug" class="form-label">Slug</label>
+                        <input type="text" class="form-control" id="org-slug" formControlName="slug"
+                            [class.is-invalid]="createForm.get('slug')?.invalid && createForm.get('slug')?.touched">
+                        <small class="form-text text-muted">Used in subdomain (e.g., your-org.domain.com)</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" [disabled]="createForm.invalid">Create</button>
+                </form>
+            </div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4>Request to Join Organization</h4>
+            </div>
+            <div class="card-body">
+                @if (!showJoinRequestForm) {
+                <button type="button" class="btn btn-outline-primary" (click)="toggleJoinRequestForm()">
+                    Send Join Request
+                </button>
+                } @else {
+                <form [formGroup]="joinRequestForm" (ngSubmit)="onCreateJoinRequest()">
+                    <div class="mb-3">
+                        <label for="org-slug" class="form-label">Organization Slug</label>
+                        <input type="text" class="form-control" id="org-slug" formControlName="organization_slug"
+                            [class.is-invalid]="joinRequestForm.get('organization_slug')?.invalid && joinRequestForm.get('organization_slug')?.touched"
+                            placeholder="e.g., my-organization">
+                        <small class="form-text text-muted">Enter the slug of the organization you want to join</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="join-message" class="form-label">Message (Optional)</label>
+                        <textarea class="form-control" id="join-message" formControlName="message" rows="3"
+                            placeholder="Tell the organization owner why you want to join..."></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" [disabled]="joinRequestForm.invalid || isLoading">
+                            @if (isLoading) {
+                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                            } Send Request
+                        </button>
+                        <button type="button" class="btn btn-secondary" (click)="toggleJoinRequestForm()">Cancel</button>
+                    </div>
+                </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,35 @@
+server {
+    listen 80;
+    server_name your_domain.com *.your_domain.com; # Add all domains/subdomains
+
+    # Redirect HTTP to HTTPS
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name your_domain.com *.your_domain.com;
+
+    ssl_certificate /etc/nginx/ssl/your_domain.crt; # Your SSL certificate
+    ssl_certificate_key /etc/nginx/ssl/your_domain.key; # Your SSL key
+
+    # HSTS (already in Django settings, but good to have here too)
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location / {
+        proxy_pass http://localhost:8000; # Or your Docker container IP/name
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off; # Important for websockets/streaming
+        proxy_http_version 1.1; # For websockets
+        proxy_set_header Upgrade $http_upgrade; # For websockets
+        proxy_set_header Connection "upgrade"; # For websockets
+    }
+
+    location /static/ {
+        alias /app/staticfiles/; # Path to collected static files inside container
+        expires 30d;
+    }
+}

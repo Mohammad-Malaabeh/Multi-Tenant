@@ -1,0 +1,168 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Complete Your Purchase</h2>
+                <button class="btn btn-outline-secondary" (click)="cancel()">
+                    <i class="bi bi-arrow-left"></i> Back to Plans
+                </button>
+            </div>
+
+            @if (loading) {
+            <!-- Loading State -->
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Loading plan details...</p>
+            </div>
+            } @else if (errorMessage) {
+            <!-- Error State -->
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+            </div>
+            <button class="btn btn-primary" (click)="cancel()">Return to Plans</button>
+            } @else if (plan) {
+            <!-- Payment Page Content -->
+
+            <!-- Plan Summary Card -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">{{ plan.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ plan.description }}</p>
+
+                    <h5 class="mt-4 mb-3">Plan Features:</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <strong>{{ plan.max_projects }}</strong> Projects
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <strong>{{ plan.max_members }}</strong> Team Members
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <strong>{{ plan.storage_gb }} GB</strong> Storage
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Billing Interval Selection -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Select Billing Interval</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @if (hasMonthlyOption) {
+                        <div class="col-md-6">
+                            <div class="card billing-option" [class.border-primary]="selectedInterval === 'month'"
+                                [class.selected]="selectedInterval === 'month'" (click)="selectInterval('month')"
+                                style="cursor: pointer;">
+                                <div class="card-body text-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="billingInterval" id="monthly"
+                                            [checked]="selectedInterval === 'month'" (change)="selectInterval('month')">
+                                        <label class="form-check-label w-100" for="monthly">
+                                            <h5>Monthly Billing</h5>
+                                            <p class="display-6 text-primary mb-0">
+                                                ${{ plan.monthly_price?.amount }}
+                                            </p>
+                                            <small class="text-muted">per month</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+
+                        @if (hasAnnualOption) {
+                        <div class="col-md-6">
+                            <div class="card billing-option" [class.border-primary]="selectedInterval === 'year'"
+                                [class.selected]="selectedInterval === 'year'" (click)="selectInterval('year')"
+                                style="cursor: pointer;">
+                                <div class="card-body text-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="billingInterval" id="annual"
+                                            [checked]="selectedInterval === 'year'" (change)="selectInterval('year')">
+                                        <label class="form-check-label w-100" for="annual">
+                                            <h5>Annual Billing</h5>
+                                            <p class="display-6 text-primary mb-0">
+                                                ${{ plan.annual_price?.amount }}
+                                            </p>
+                                            <small class="text-muted">per year</small>
+                                            @if (plan.monthly_price && plan.annual_price && plan.annual_price.amount <
+                                                plan.monthly_price.amount * 12) { <span class="badge bg-success mt-2">
+                                                Save {{ ((plan.monthly_price.amount * 12 - plan.annual_price.amount) /
+                                                (plan.monthly_price.amount * 12) * 100).toFixed(0) }}%
+                                                </span>
+                                                }
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Plan:</span>
+                        <strong>{{ plan.name }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Billing:</span>
+                        <strong>{{ selectedInterval === 'month' ? 'Monthly' : 'Annual' }}</strong>
+                    </div>
+                    <hr>
+                    @if (selectedPrice) {
+                    <div class="d-flex justify-content-between">
+                        <span class="h5">Total:</span>
+                        <span class="h5 text-primary">
+                            ${{ selectedPrice.amount }}
+                            <small class="text-muted">/ {{ selectedInterval === 'month' ? 'month' : 'year' }}</small>
+                        </span>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Payment Actions -->
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary btn-lg" (click)="proceedToPayment()"
+                    [disabled]="processing || !selectedPrice">
+                    @if (processing) {
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Processing...
+                    } @else {
+                    <i class="bi bi-credit-card-2-front-fill me-2"></i>
+                    Proceed to Stripe Checkout
+                    }
+                </button>
+                <button class="btn btn-outline-secondary" (click)="cancel()" [disabled]="processing">
+                    Cancel
+                </button>
+            </div>
+
+            <!-- Security Note -->
+            <div class="alert alert-info mt-3" role="alert">
+                <i class="bi bi-shield-check"></i>
+                Your payment is secured by Stripe. You will be redirected to Stripe's secure payment page to enter your
+                card details.
+            </div>
+            }
+        </div>
+    </div>
+</div>

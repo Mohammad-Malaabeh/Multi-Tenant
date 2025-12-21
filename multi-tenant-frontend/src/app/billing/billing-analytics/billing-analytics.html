@@ -1,0 +1,112 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Usage Analytics</h2>
+        <button class="btn btn-outline-secondary" routerLink="/billing">Back to Dashboard</button>
+    </div>
+
+    @if (loading) {
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    } @else {
+    <div class="row">
+        <!-- Projects Usage -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Projects</h5>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="mb-0">{{ usageStats?.current_projects }}</h2>
+                        <span class="text-muted">/ {{ usageStats?.max_projects }}</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar"
+                            [style.width.%]="(usageStats?.current_projects || 0) / (usageStats?.max_projects || 1) * 100"
+                            aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <p class="card-text mt-2 text-muted">Active projects in your organization</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Usage -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Team Members</h5>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="mb-0">{{ usageStats?.current_members }}</h2>
+                        <span class="text-muted">/ {{ usageStats?.max_members }}</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar"
+                            [style.width.%]="(usageStats?.current_members || 0) / (usageStats?.max_members || 1) * 100"
+                            aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <p class="card-text mt-2 text-muted">Active team members</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Storage Usage -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Storage</h5>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h2 class="mb-0">{{ usageStats?.current_storage_gb | number:'1.2-2' }} GB</h2>
+                        <span class="text-muted">/ {{ usageStats?.max_storage_gb | number:'1.0-0' }} GB</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" role="progressbar"
+                            [style.width.%]="usageStats?.storage_percentage" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <p class="card-text mt-2 text-muted">Total storage used across all projects</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity History -->
+    <div class="card mt-4">
+        <div class="card-header">
+            Activity History
+        </div>
+        <div class="card-body">
+            @if (usageStats?.recent_activity?.length) {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Description</th>
+                            <th>User</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (activity of usageStats?.recent_activity; track activity.id) {
+                        <tr>
+                            <td><strong>{{ activity.action }}</strong></td>
+                            <td>{{ activity.description }}</td>
+                            <td>{{ activity.user }}</td>
+                            <td>{{ activity.date | date:'medium' }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            } @else {
+            <div class="text-center py-4">
+                <p class="text-muted mb-0">No recent activity found.</p>
+            </div>
+            }
+        </div>
+    </div>
+    }
+</div>

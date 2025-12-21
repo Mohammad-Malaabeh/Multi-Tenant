@@ -1,0 +1,41 @@
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3>Billing & Analytics</h3>
+        </div>
+        <div class="card-body">
+            <p class="card-text">
+                Manage your organization's billing, subscription plans, and view analytics.
+            </p>
+
+            <div *ngIf="verificationMessage" class="alert" [ngClass]="{'alert-info': verifying, 'alert-success': !verifying && verificationMessage.includes('success'), 'alert-warning': !verifying && !verificationMessage.includes('success')}">
+                {{ verificationMessage }}
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Billing Dashboard</h5>
+                            <p class="card-text">View and manage your subscription plan.</p>
+                            <button class="btn btn-primary" (click)="navigateToBilling()">
+                                Go to Billing
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Analytics Dashboard</h5>
+                            <p class="card-text">View usage statistics and analytics.</p>
+                            <button class="btn btn-primary" (click)="navigateToAnalytics()">
+                                Go to Analytics
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

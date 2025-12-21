@@ -1,0 +1,23 @@
+.loading {
+    text-align: center;
+    padding: 1rem;
+    color: #6c757d;
+}
+
+.modal.show {
+    animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-dialog {
+    margin-top: 5rem;
+}

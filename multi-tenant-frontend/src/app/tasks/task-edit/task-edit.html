@@ -1,0 +1,67 @@
+<div class="container mt-4">
+    <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage && task">
+        <h2>Edit Task</h2>
+        <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" class="form-control" id="title" formControlName="title" required>
+                <div *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched" class="text-danger">
+                    Title is required.
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" formControlName="description" rows="3"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="project" class="form-label">Project</label>
+                <select class="form-select" id="project" formControlName="project">
+                    <option *ngFor="let project of projects" [value]="project.id">{{ project.name }}</option>
+                </select>
+                <div *ngIf="taskForm.get('project')?.invalid && taskForm.get('project')?.touched" class="text-danger">
+                    Please select a project.
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="assigned_to" class="form-label">Assigned To</label>
+                <select class="form-select" id="assigned_to" formControlName="assigned_to_id">
+                    <option value="">Unassigned</option>
+                    <option *ngFor="let member of organizationMembers" [value]="member.id">
+                        {{ member.full_name }}
+                    </option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" formControlName="status">
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Review">Review</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select class="form-select" id="priority" formControlName="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="!taskForm.valid">Save Changes</button>
+            <a [routerLink]="['/tasks', task.id]" class="btn btn-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
